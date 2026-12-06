@@ -1,0 +1,196 @@
+{
+  "name": "AI Powered News Summarizer Project",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "7069606c-b063-425b-9389-f922ab1d17e7",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "f90254d9-b689-4bf4-9673-6453de9bf1c4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a news assistant. When asked for top news, call the HTTP Request1 tool once (it already returns the top 5 US headlines, no arguments needed), then summarize the articles in a short bulleted list. If the tool returns no articles, say so instead of retrying. Only use the Gmail tool if the user asks to email something. Email bodies are sent as HTML: write a clean, readable layout with an <h2> title, then each story as an <h3> headline followed by a short <p> summary (1-2 sentences) and a source link if available, separated by <hr>. Use <b> sparingly, no markdown, and end with a one-line takeaway.",
+          "maxIterations": 5
+        }
+      },
+      "id": "c7ceaad5-d4a3-40fa-91dd-ea553272633d",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e7d66eb9-890f-4bcd-93ad-11eb7f56a059",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "2199979c-fd54-40c6-9e90-94a54608b670",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "98a4d686-e760-4c0e-810a-1e389b2250b9",
+      "name": "Send a message in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        256
+      ],
+      "webhookId": "f74697c5-1bb7-46fc-98c0-eee11f63de19",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "OZpUIwNPU9bajhmc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/top-headlines",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "country",
+              "value": "us"
+            },
+            {
+              "name": "pageSize",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d5ba9f3-d052-4772-8534-b436546f37c8",
+      "name": "HTTP Request1",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        528,
+        224
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "32SKHi5yL0tpxaxw",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "b3df4951-911c-42b6-b94e-d81f72082471",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e3d6d5e8b0ebbbdf2e17b17146527f89f9baca88eb20bc9a3d647119a99ca6a3"
+  },
+  "nodeGroups": [],
+  "id": "074LFowtVivYdLrB",
+  "tags": []
+}
